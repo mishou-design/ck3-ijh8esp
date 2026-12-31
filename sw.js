@@ -1,17 +1,18 @@
-const CACHE = "ck3saga-v1";
+const CACHE = "ck3saga-v2";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=1",
-  "./content.js?v=1",
-  "./app.js?v=1",
-  "./manifest.webmanifest?v=1",
-  "./icon-192.png?v=1",
-  "./icon-512.png?v=1",
-  "./icon-maskable-512.png?v=1",
-  "./apple-touch-icon.png?v=1",
-  "./favicon-32.png?v=1",
-  "./favicon.ico?v=1",
+  "./styles.css?v=2",
+  "./content.js?v=2",
+  "./handbook.js?v=2",
+  "./app.js?v=2",
+  "./manifest.webmanifest?v=2",
+  "./icon-192.png?v=2",
+  "./icon-512.png?v=2",
+  "./icon-maskable-512.png?v=2",
+  "./apple-touch-icon.png?v=2",
+  "./favicon-32.png?v=2",
+  "./favicon.ico?v=2",
   "./fonts/cinzel-latin.woff2"
 ];
 

@@ -1,6 +1,7 @@
 (() => {
   "use strict";
   const { categories, videos } = window.CK3_GUIDE;
+  const paths = window.CK3_GUIDE.paths || [];
   const main = document.getElementById("main");
   const search = document.getElementById("search");
   const clear = document.getElementById("clear");
@@ -17,12 +18,32 @@
     coins: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 4 16 4 16 0V6M4 12v6c0 4 16 4 16 0v-6"/>',
     mountain: '<path d="m2 20 7-13 4 7 3-4 6 10z"/><path d="m7 11 2 1 2-1"/>',
     cross: '<circle cx="12" cy="10" r="6"/><path d="M12 2v20M5 10h14"/>',
-    scroll: '<path d="M6 3h12a3 3 0 0 1 3 3v2h-5M18 3v15a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-2h12v2a3 3 0 0 0 6 0"/><path d="M6 3a3 3 0 0 0-3 3v12M8 8h6M8 12h6"/>'
+    scroll: '<path d="M6 3h12a3 3 0 0 1 3 3v2h-5M18 3v15a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-2h12v2a3 3 0 0 0 6 0"/><path d="M6 3a3 3 0 0 0-3 3v12M8 8h6M8 12h6"/>',
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+    lotus: '<path d="M12 21c-5 0-9-3-9-7 3 0 5 1 6 3-1-3-1-7 3-11 4 4 4 8 3 11 1-2 3-3 6-3 0 4-4 7-9 7z"/>',
+    horse: '<path d="M4 20c0-6 3-9 7-10l2-5 2 3 4 1-2 3v3l-3 2v3"/><path d="M11 10 8 8"/>',
+    camp: '<path d="M12 3 3 20h18z"/><path d="M12 9v11M9 20l3-5 3 5"/>',
+    dagger: '<path d="m14 3 7 7-9 9-3-3z"/><path d="m9 16-5 5M6 13l5 5"/>',
+    alert: '<path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18h.01"/>'
   };
   const icon = name => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + (icons[name] || icons.shield) + '</svg>';
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
-  const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-  const plain = s => String(s).replace(/\*\*/g, "");
+  const link = (target, label) => {
+    const [id, sec] = target.split("/");
+    const p = paths.find(x => x.id === id);
+    const c = categories.find(x => x.id === id);
+    const text = label || (p ? p.name : c ? c.name : target);
+    return '<a class="inline-link" href="#/' + esc(id) + (sec ? "/" + esc(sec) : "") + '">' + esc(text) + '</a>';
+  };
+  const fmt = s => esc(s)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, t, l) => link(t, l))
+    .replace(/\{\{dlc:([^}]+)\}\}/g, (m, d) => '<span class="dlc dlc-no">Needs ' + d + ' DLC (you don\'t have it)</span>')
+    .replace(/\{\{have:([^}]+)\}\}/g, (m, d) => '<span class="dlc dlc-yes">' + d + ' (you have it)</span>');
+  const plain = s => String(s).replace(/\*\*/g, "")
+    .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, t, l) => l || t)
+    .replace(/\{\{dlc:([^}]+)\}\}/g, (m, d) => "Needs " + d + " DLC (you don't have it)")
+    .replace(/\{\{have:([^}]+)\}\}/g, (m, d) => d + " (you have it)");
   const norm = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ð/gi, "d").replace(/þ/gi, "th").replace(/ø/gi, "o").toLowerCase();
 
   let lastSearch = "";
@@ -30,18 +51,45 @@
 
   const emblem = '<svg class="emblem" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="55" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="60" cy="60" r="47" fill="none" stroke="currentColor" stroke-width=".8" stroke-dasharray="2 5"/><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M60 22v55M60 26c22 8 27 25 27 40H60M57 34C40 42 35 53 35 66h22"/><path d="M22 68c2 17 15 25 38 25s36-8 38-25c-6 5-13 7-20 8H42c-7-1-14-3-20-8z"/><path d="M98 68c6-3 7-12 1-15-5-2-8 3-5 6M22 68c-5-2-6-7-3-10M35 101c8-4 16-4 25 0s17 4 25 0"/></g><g fill="currentColor"><circle cx="43" cy="80" r="2.5"/><circle cx="60" cy="82" r="2.5"/><circle cx="77" cy="80" r="2.5"/></g></svg>';
 
+  const groups = [
+    { key: "start", title: "Start Here", ids: ["start", "dlc", "faq"] },
+    { key: "core", title: "Core Systems", ids: ["succession", "titles", "vassals", "army", "war", "raiding", "currency", "stress", "lifestyles", "schemes", "council", "faith", "culture", "economy", "dread", "factions", "travel", "events", "legacies", "government", "kingdoms"] },
+    { key: "paths", title: "Paths & Starts", ids: ["ivar", "catholic"] }
+  ];
+
+  const card = (c, href, label) => '<a class="card" href="' + href + '"><span class="card-icon">' + icon(c.icon) + '</span><span class="card-body"><span class="card-title">' + esc(c.name) + '</span><span class="card-desc">' + esc(c.short) + '</span>' + (label ? '<span class="card-tag">' + esc(label) + '</span>' : '') + '</span><span class="chev" aria-hidden="true">›</span></a>';
+
   function home() {
+    const used = new Set();
+    let chapters = "";
+    for (const g of groups) {
+      const list = g.ids.map(id => categories.find(c => c.id === id)).filter(Boolean);
+      list.forEach(c => used.add(c.id));
+      chapters += '<div class="list-heading sub"><h2>' + esc(g.title) + '</h2><span>' + list.length + ' chapters</span></div><nav class="cards" aria-label="' + esc(g.title) + '">' + list.map(c => card(c, "#/" + c.id)).join("") + '</nav>';
+    }
+    const rest = categories.filter(c => !used.has(c.id));
+    if (rest.length) chapters += '<nav class="cards">' + rest.map(c => card(c, "#/" + c.id)).join("") + '</nav>';
+    const ohno = categories.find(c => c.id === "ohno");
     return '<section class="hero">' + emblem +
-      '<p class="eyebrow">Crusader Kings III</p>' +
-      '<h1>The Ruler’s<br>Saga</h1>' +
-      '<p class="hero-copy">Learn why the realm works the way it does, then write your own story. From Ivar’s longships to an Irish crown.</p>' +
-      '<a class="primary" href="#/ivar">Start the Ivar roadmap <span aria-hidden="true">→</span></a>' +
+      '<p class="eyebrow">Crusader Kings III · 1.21.2</p>' +
+      '<h1>The Ruler’s<br>Handbook</h1>' +
+      '<p class="hero-copy">Pick a path and get a roadmap for it, or dig into any system. Hopping between characters is a great way to learn.</p>' +
+      '<a class="primary" href="#/paths">Pick your path <span aria-hidden="true">→</span></a>' +
       '</section>' +
-      '<div class="list-heading"><h2>Chapters</h2><span>' + categories.length + ' topics</span></div>' +
-      '<nav class="cards" aria-label="Guide chapters">' +
-      categories.map((c, i) => '<a class="card" href="#/' + c.id + '"><span class="card-icon">' + icon(c.icon) + '</span><span class="card-body"><span class="card-title">' + esc(c.name) + '</span><span class="card-desc">' + esc(c.short) + '</span></span><span class="chev" aria-hidden="true">›</span></a>').join("") +
+      '<nav class="quick" aria-label="Quick links">' +
+      '<a href="#/paths"><span class="card-icon">' + icon("compass") + '</span><span><strong>Pick your path</strong><small>' + paths.length + ' ways to play</small></span></a>' +
+      (ohno ? '<a href="#/ohno"><span class="card-icon alert">' + icon("alert") + '</span><span><strong>Oh No! Quick Fixes</strong><small>Realm split, broke, revolts…</small></span></a>' : '') +
+      '<a href="#/dlc"><span class="card-icon">' + icon("scroll") + '</span><span><strong>Your DLC</strong><small>What you have and what needs DLC</small></span></a>' +
       '</nav>' +
+      '<div class="list-heading"><h2>Chapters</h2><span>' + categories.length + ' topics</span></div>' +
+      chapters +
       '<details class="install"><summary>Add this guide to your iPhone</summary><p>In Safari, tap the Share button, then <strong>Add to Home Screen</strong>.</p></details>';
+  }
+
+  function pathList() {
+    return '<a class="back" href="#/">← Home</a>' +
+      '<section class="chapter-head"><span class="chapter-icon">' + icon("compass") + '</span><p class="eyebrow">Pick your path</p><h1>Ways to Play</h1><p>Choose the kind of game you want. Each path explains why things work the way they do and gives a roadmap, but leaves the choices to you.</p></section>' +
+      '<nav class="cards" aria-label="Paths">' + paths.map(p => card(p, "#/" + p.id)).join("") + '</nav>';
   }
 
   function videoHTML(id) {
@@ -54,27 +102,43 @@
       '<a class="watch" href="' + url + '" target="_blank" rel="noopener noreferrer">Watch on YouTube <span aria-hidden="true">↗</span></a></div></article>';
   }
 
-  function category(c) {
-    const idx = categories.indexOf(c);
-    const prev = categories[idx - 1], next = categories[idx + 1];
-    return (returnToSearch ? '<button type="button" class="back" id="back-search">← Back to search results</button>' : '<a class="back" href="#/">← All chapters</a>') +
-      '<section class="chapter-head"><span class="chapter-icon">' + icon(c.icon) + '</span><p class="eyebrow">Chapter ' + (idx + 1) + ' of ' + categories.length + '</p><h1>' + esc(c.name) + '</h1><p>' + fmt(c.intro) + '</p></section>' +
-      '<details class="toc"><summary>In this chapter</summary><ul>' +
+  function category(c, isPath) {
+    const list = isPath ? paths : categories;
+    const idx = list.indexOf(c);
+    const prev = list[idx - 1], next = list[idx + 1];
+    const backHref = isPath ? "#/paths" : "#/";
+    const backText = isPath ? "← All paths" : "← All chapters";
+    const eyebrow = isPath ? "Path " + (idx + 1) + " of " + paths.length : "Chapter " + (idx + 1) + " of " + categories.length;
+    return (returnToSearch ? '<button type="button" class="back" id="back-search">← Back to search results</button>' : '<a class="back" href="' + backHref + '">' + backText + '</a>') +
+      '<section class="chapter-head"><span class="chapter-icon">' + icon(c.icon) + '</span><p class="eyebrow">' + eyebrow + '</p><h1>' + esc(c.name) + '</h1><p>' + fmt(c.intro) + '</p></section>' +
+      '<details class="toc"><summary>In this ' + (isPath ? 'path' : 'chapter') + '</summary><ul>' +
       c.sections.map(s => '<li><a href="#/' + c.id + '/' + s.id + '">' + esc(s.title) + '</a></li>').join("") +
-      '<li><a href="#/' + c.id + '/videos">Watch and learn</a></li></ul></details>' +
+      (c.videos.length ? '<li><a href="#/' + c.id + '/videos">Watch and learn</a></li>' : '') + '</ul></details>' +
       c.sections.map(s => '<section class="section" id="' + s.id + '"><h2>' + esc(s.title) + '</h2><p>' + fmt(s.text) + '</p>' +
         (s.items.length ? '<ul>' + s.items.map(x => '<li>' + fmt(x) + '</li>').join("") + '</ul>' : '') +
         (s.note ? '<p class="note">' + fmt(s.note) + '</p>' : '') +
         (s.trythis ? '<div class="try"><strong class="try-label">Try this</strong><p>' + fmt(s.trythis) + '</p></div>' : '') +
         '</section>').join("") +
-      '<section class="videos" id="videos"><p class="eyebrow">Watch and learn</p><h2>Videos</h2>' + c.videos.map(videoHTML).join("") + '</section>' +
-      '<nav class="pager" aria-label="More chapters">' +
-      (prev ? '<a href="#/' + prev.id + '"><small>Previous chapter</small>' + esc(prev.name) + '</a>' : '') +
-      (next ? '<a href="#/' + next.id + '"><small>Next chapter</small>' + esc(next.name) + '</a>' : '') +
+      (c.videos.length ? '<section class="videos" id="videos"><p class="eyebrow">Watch and learn</p><h2>Videos</h2>' + c.videos.map(videoHTML).join("") + '</section>' : '') +
+      (isPath ? '<p class="path-save">Manual save! Save before a big war, a risky scheme, or when your ruler gets old.</p>' : '') +
+      '<nav class="pager" aria-label="' + (isPath ? "More paths" : "More chapters") + '">' +
+      (prev ? '<a href="#/' + prev.id + '"><small>Previous ' + (isPath ? "path" : "chapter") + '</small>' + esc(prev.name) + '</a>' : '') +
+      (next ? '<a href="#/' + next.id + '"><small>Next ' + (isPath ? "path" : "chapter") + '</small>' + esc(next.name) + '</a>' : '') +
       '</nav>';
   }
 
   const index = [];
+  index.push({ c: { name: "Pick your path" }, title: "Pick your path: ways to play", text: paths.map(p => p.name + ": " + p.short).join(" · "), href: "#/paths" });
+  for (const c of paths) {
+    index.push({ c: { name: "Path · " + c.name }, title: c.name, text: c.short + " " + plain(c.intro), href: "#/" + c.id });
+    for (const s of c.sections) {
+      index.push({ c: { name: "Path · " + c.name }, title: s.title, text: [s.text, ...s.items, s.note, s.trythis].filter(Boolean).map(plain).join(" · "), href: "#/" + c.id + "/" + s.id });
+    }
+    for (const id of c.videos) {
+      const v = videos[id];
+      index.push({ c: { name: "Path · " + c.name }, title: v.title, text: "Video · " + v.author + " · " + v.year + " · " + v.note, href: "#/" + c.id + "/videos" });
+    }
+  }
   for (const c of categories) {
     index.push({ c, title:c.name, text:c.short + " " + plain(c.intro), href:"#/" + c.id });
     for (const s of c.sections) {
@@ -90,7 +154,12 @@
   const synonyms = {
     "holy site":["holy sites"], "capital":["capital"], "maa":["men-at-arms"],
     "feudalism":["feudal"], "money":["gold"], "inheritance":["succession"],
-    "monk":["monastic"], "vikings":["viking"], "asatru":["asatru"]
+    "monk":["monastic"], "vikings":["viking"], "asatru":["asatru"],
+    "broke":["gold", "income"], "money":["gold"], "revolt":["faction"], "revolting":["faction"],
+    "muslim":["clan", "islam"], "islam":["muslim"], "india":["hindu", "indian"], "hindu":["india"],
+    "republic":["republican", "merchant"], "merchant":["trade", "republic"], "adventurer":["landless", "camp"],
+    "nomad":["nomadic", "steppe"], "byzantine":["administrative", "byzantium"], "pope":["head of faith", "clergy"],
+    "tall":["playing tall"], "split":["partition", "succession"], "heir":["succession", "heir"]
   };
 
   function highlight(text, terms) {
@@ -176,23 +245,37 @@
   function parse() {
     const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
     const c = categories.find(x => x.id === parts[0]);
-    return { c, target: parts[1] || "" };
+    const p = paths.find(x => x.id === parts[0]);
+    return { c, p, list: parts[0] === "paths", target: parts[1] || "" };
   }
 
   function render(opts = {}) {
-    const {c,target} = parse();
+    const {c,p,list,target} = parse();
     const q = search.value.trim();
+    const page = c || p;
     clear.hidden = !q;
-    document.getElementById("home-link").hidden = !c && !q;
-    document.querySelector(".topbar .version").hidden = !!c || !!q;
+    document.getElementById("home-link").hidden = !page && !list && !q;
+    document.querySelector(".topbar .version").hidden = !!page || !!list || !!q;
     if (opts.searching && q) {
       main.innerHTML = results(q);
-      document.title = "Search · CK3 Saga Guide";
+      document.title = "Search · CK3 Handbook";
       return;
     }
-    if (c) {
+    if (p) {
+      main.innerHTML = category(p, true);
+      document.title = p.name + " · CK3 Handbook";
+      const b = document.getElementById("back-search");
+      if (b) b.addEventListener("click", () => {
+        search.value = lastSearch;
+        render({searching:true});
+        window.scrollTo(0,0);
+      });
+    } else if (list) {
+      main.innerHTML = pathList();
+      document.title = "Pick your path · CK3 Handbook";
+    } else if (c) {
       main.innerHTML = category(c);
-      document.title = c.name + " · CK3 Saga Guide";
+      document.title = c.name + " · CK3 Handbook";
       const b = document.getElementById("back-search");
       if (b) b.addEventListener("click", () => {
         search.value = lastSearch;
@@ -201,9 +284,9 @@
       });
     } else {
       main.innerHTML = home();
-      document.title = "CK3 Saga Guide";
+      document.title = "CK3 Handbook";
     }
-    if (c && target) {
+    if (page && target) {
       const el = document.getElementById(target);
       if (el) {
         el.scrollIntoView({block:"start"});
@@ -240,7 +323,8 @@
         // Keep the return-to-search option only for the chapter opened from search.
         const current = parse().c;
         const dest = a.getAttribute("href").split("/")[1];
-        if (!current || current.id !== dest) returnToSearch = false;
+        const cur = current || parse().p;
+        if (!cur || cur.id !== dest) returnToSearch = false;
       }
       if (a.getAttribute("href") === location.hash) { e.preventDefault(); render(); }
     }

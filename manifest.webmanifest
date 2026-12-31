@@ -1,7 +1,7 @@
 {
   "name": "CK3 Saga Guide",
   "short_name": "CK3 Saga",
-  "description": "A mobile Crusader Kings III guide for Norse and Christian campaigns.",
+  "description": "A mobile Crusader Kings III handbook covering every way to play.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
