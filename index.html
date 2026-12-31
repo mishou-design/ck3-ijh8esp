@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171310">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="CK3 Saga">
+  <meta name="description" content="A mobile Crusader Kings III guide for version 1.21.2, covering Ivar the Boneless, Norse empires, and Christian starts.">
+  <link rel="manifest" href="./manifest.webmanifest?v=1">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=1">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=1">
+  <link rel="icon" href="./favicon.ico?v=1" sizes="any">
+  <link rel="preload" href="./fonts/cinzel-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <title>CK3 Saga Guide</title>
+  <link rel="stylesheet" href="./styles.css?v=1">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="#/" id="brand" aria-label="CK3 Saga Guide home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>CK3 Saga</span>
+      </a>
+      <a class="home-link" id="home-link" href="#/" hidden>All chapters</a>
+      <span class="version">1.21.2</span>
+    </header>
+    <div class="search-wrap" role="search">
+      <label class="sr-only" for="search">Search the whole guide</label>
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search" type="search" placeholder="Search the whole guide…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <button id="clear" type="button" aria-label="Clear search" hidden>×</button>
+    </div>
+    <main id="main" tabindex="-1">
+      <noscript><p>Enable JavaScript to read this guide.</p></noscript>
+    </main>
+    <footer>
+      <div class="ornament" aria-hidden="true"><span></span>ᛟ<span></span></div>
+      <p class="save">Manual save!</p>
+      <p class="fine">Based on Crusader Kings III 1.21.2 game files. Without Northern Lords.</p>
+    </footer>
+  </div>
+  <script src="./content.js?v=1"></script>
+  <script src="./app.js?v=1"></script>
+</body>
+</html>
